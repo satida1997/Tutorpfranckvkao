@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adjectives Adventure 2.0 — Fantasy Dream Edition by Tutor P’Franck</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Itim&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1: #D9F1FF;
+  --bg2: #FFEAF0;
+  --accent1: #FFD6E0;
+  --accent2: #AEE4FF;
+  --soft: #FFF4B7;
+  --card: #ffffff;
+  --text: #233043;
+  --muted: #556677;
+  --radius:20px;
+  --shadow: 0 10px 25px rgba(35,48,67,0.12);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:'Poppins','Itim',sans-serif;
+  background: linear-gradient(180deg,var(--bg2),var(--bg1));
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;
+  padding-bottom:40px;
+}
+/* Floating clouds background */
+.bg{
+  position:fixed;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:0;
+}
+.cloud{
+  position:absolute;
+  background:rgba(255,255,255,0.85);
+  border-radius:50%;
+  filter:blur(20px);
+  animation: floaty 18s linear infinite;
+}
+.cloud.c1{width:380px;height:120px;left:5%;top:8%;}
+.cloud.c2{width:260px;height:90px;left:60%;top:4%;animation-duration:22s;}
+.cloud.c3{width:300px;height:110px;left:30%;top:18%;animation-duration:20s;opacity:0.9}
+@keyframes floaty{
+  0%{transform:translateY(0px)}
+  50%{transform:translateY(-12px)}
+  100%{transform:translateY(0px)}
+}
+
+/* sparkly stars */
+.star {
+  position: absolute;
+  width:8px;height:8px;background:radial-gradient(circle,#FFF,#FFE4E4);
+  border-radius:50%;opacity:0.9;
+  box-shadow:0 0 10px rgba(255,255,255,0.4);
+  animation: twinkle 3s ease-in-out infinite;
+}
+.star.s1{left:12%;top:12%;animation-delay:0s}
+.star.s2{left:82%;top:22%;animation-delay:1s}
+.star.s3{left:72%;top:68%;animation-delay:2s}
+@keyframes twinkle{
+  0%{transform:scale(1);opacity:0.9}
+  50%{transform:scale(1.6);opacity:0.5}
+  100%{transform:scale(1);opacity:0.9}
+}
+
+/* Layout */
+.container{max-width:1100px;margin:26px auto;position:relative;z-index:5;}
+.header{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;
+}
+.title{
+  display:flex;flex-direction:column;gap:6px;
+}
+.title h1{margin:0;font-size:22px}
+.title p{margin:0;color:var(--muted);font-size:14px}
+.controls{
+  display:flex;gap:8px;align-items:center;
+}
+.tab-btn{
+  background:var(--card);border:none;padding:10px 14px;border-radius:14px;box-shadow:var(--shadow);cursor:pointer;font-weight:600;
+}
+.tab-btn.active{background:linear-gradient(90deg,var(--accent1),var(--soft));}
+.content{
+  margin-top:12px;
+  display:grid;
+  grid-template-columns: 1fr;
+  gap:16px;
+}
+
+/* Cards grid */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:18px;
+}
+.card{
+  background:var(--card);padding:14px;border-radius:18px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+  min-height:170px;
+}
+.lottie-wrap{display:flex;justify-content:center;align-items:center;padding-top:6px}
+.rule{font-weight:700;margin:8px 0 4px}
+.desc{color:var(--muted);font-size:14px;margin-bottom:8px}
+.example{font-size:14px;color:#244;}
+
+/* Nav between pages */
+.page-controls{display:flex;justify-content:space-between;margin-top:12px;gap:10px}
+.next-btn, .prev-btn{background:linear-gradient(90deg,var(--accent2),#FFE1F2);border:none;padding:10px 16px;border-radius:14px;cursor:pointer;box-shadow:var(--shadow);font-weight:700}
+.small{font-size:13px;color:var(--muted)}
+
+/* Exercises */
+.quiz-grid{display:grid;gap:12px}
+.quiz-card{background:linear-gradient(180deg,#fff,#fffefc);padding:12px;border-radius:14px;box-shadow:var(--shadow)}
+.options{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opt-btn{background:#f4f7fb;border:none;padding:10px 12px;border-radius:12px;cursor:pointer;flex:1;min-width:120px;font-weight:600}
+.opt-btn.correct{background:linear-gradient(90deg,#baf7c7,#fff);border:2px solid #7de18c}
+.opt-btn.wrong{background:linear-gradient(90deg,#ffd1d1,#fff);border:2px solid #ff7b7b}
+.scorebox{background:linear-gradient(90deg,#fff,#fffbec);padding:12px;border-radius:12px;text-align:center;font-weight:800}
+
+/* footer */
+.footer{text-align:center;color:var(--muted);margin-top:20px;font-size:13px}
+
+/* responsive */
+@media (max-width:720px){
+  .header{flex-direction:column;align-items:flex-start;gap:8px}
+  .controls{width:100%;justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+  <div class="star s1"></div>
+  <div class="star s2"></div>
+  <div class="star s3"></div>
+</div>
+
+<div class="container">
+  <div class="header">
+    <div class="title">
+      <h1>Adjectives Adventure 2.0 — Fantasy Dream Edition</h1>
+      <p>by Tutor P’Franck • Learn adjectives, comparatives & superlatives with cute animations</p>
+    </div>
+    <div class="controls" role="tablist" aria-label="Main navigation">
+      <button class="tab-btn active" data-page="page-learn">Learn</button>
+      <button class="tab-btn" data-page="page-types">Types</button>
+      <button class="tab-btn" data-page="page-quiz">Exercises</button>
+    </div>
+  </div>
+
+  <main class="content">
+    <!-- Page: Learn -->
+    <section id="page-learn" class="page active" aria-labelledby="learn">
+      <div class="grid" id="learn-grid">
+        <!-- card examples with Lottie animations -->
+        <div class="card">
+          <div class="lottie-wrap">
+            <lottie-player src="https://lottie.host/2b3f8d3f-0b2f-4d6a-9b8a-0d9b3d4d8a28/9f1b256a24.json" background="transparent" speed="1" loop autoplay></lottie-player>
+          </div>
+          <div class="rule">One-syllable comparatives</div>
+          <div class="desc">Add <strong>-er</strong> for short adjectives. Double final consonant if needed.</div>
+          <div class="example"><em>big → bigger, tall → taller</em><br><small>เช่น big → bigger (ใหญ่ → ใหญ่กว่า)</small></div>
+        </div>
+
+        <div class="card">
+          <div class="lottie-wrap">
+            <lottie-player src="https://lottie.host/3d5a7f3b-8a2a-4c4d-9c9c-5b6f1d3a2a11/6b2f4a7e0c.json" background="transparent" speed="1" loop autoplay></lottie-player>
+          </div>
+          <div class="rule">Adjectives ending in -y</div>
+          <div class="desc">Change <strong>y → i</strong> and add <strong>-er</strong>.</div>
+          <div class="example"><em>happy → happier</em><br><small>happy → happier (มีความสุข → มีความสุขมากกว่า)</small></div>
+        </div>
+
+        <div class="card">
+          <div class="lottie-wrap">
+            <lottie-player src="https://lottie.host/00a4c6b5-de4e-4a7e-9a7b-1c2d3e4f5a6b/1f4e3c6d9b.json" background="transparent" speed="1" loop autoplay></lottie-player>
+          </div>
+          <div class="rule">Two-or-more-syllable comparatives</div>
+          <div class="desc">Use <strong>more + adjective</strong> for longer words.</div>
+          <div class="example"><em>more careful, more expensive</em><br><small>more careful (ระมัดระวังมากกว่า)</small></div>
+        </div>
+
+        <div class="card">
+          <div class="lottie-wrap">
+            <lottie-player src="https://lottie.host/8a9b1c2d-3e4f-5a6b-7c8d-9e0f1a2b3c4d/abcd1234ef.json" background="transparent" speed="1" loop autoplay></lottie-player>
+          </div>
+          <div class="rule">Irregular comparatives & superlatives</div>
+          <div class="desc">Some words change completely. Memorize these special forms.</div>
+          <div class="example"><em>good → better → the best, bad → worse → the worst</em><br><small>good → better (ดี → ดีกว่า)</small></div>
+        </div>
+
+      </div>
+
+      <div class="page-controls">
+        <div class="small">Tip: Click "Types" to see adjective categories</div>
+        <div><button class="next-btn" data-goto="page-types">Go to Types ➜</button></div>
+      </div>
+    </section>
+
+    <!-- Page: Types -->
+    <section id="page-types" class="page" aria-labelledby="types">
+      <div class="grid">
+        <div class="card">
+          <div class="lottie-wrap">
+            <lottie-player src="https://lottie.host/6d36762e-f2b7-4a6c-b99c-63a080ffb2a3/yfFROiKxAM.json" background="transparent" speed="1" loop autoplay></lottie-player>
+          </div>
+          <div class="rule">Quality (คุณภาพ)</div>
+          <div class="desc">Adjectives that describe how good/bad something is.</div>
+          <div class="example"><em>beautiful, kind, clever</em><br><small>She is a kind girl. (เธอเป็นเด็กใจดี)</small></div>
+        </div>
+
+        <div class="card">
+          <div class="lottie-wrap">
+            <lottie-player src="https://lottie.host/6b6b5e13-1905-444d-8b7d-5d86c9d136b5/FJmA1eS7aA.json" background="transparent" speed="1" loop autoplay></lottie-player>
+          </div>
+          <div class="rule">Quantity (ปริมาณ)</div>
+          <div class="desc">Words that tell how many or how much.</div>
+          <div class="example"><em>some, many, few</em><br><small>I have many books. (ฉันมีหนังสือมาก)</small></div>
+        </div>
+
+        <div class="card">
+          <div class="lottie-wrap">
+            <lottie-player src="https://lottie.host/a95b558f-8d31-445a-8a3a-85e2e2a62cf8/zyD6nGvWkL.json" background="transparent" speed="1" loop autoplay></lottie-player>
+          </div>
+          <div class="rule">Size (ขนาด)</div>
+          <div class="desc">Adjectives showing size.</div>
+          <div class="example"><em>big, small, tiny</em><br><small>That is a small cat. (นั่นคือแมวตัวเล็ก)</small></div>
+        </div>
+
+        <div class="card">
+          <div class="lottie-wrap">
+            <lottie-player src="https://lottie.host/fdc07f36-b63e-4f32-8d9e-b7a81ff06372/3X4gVvGZ0Y.json" background="transparent" speed="1" loop autoplay></lottie-player>
+          </div>
+          <div class="rule">Age (อายุ)</div>
+          <div class="desc">Adjectives related to age.</div>
+          <div class="example"><em>old, young, new</em><br><small>My phone is new. (โทรศัพท์ของฉันใหม่)</small></div>
+        </div>
+
+        <div class="card">
+          <div class="lottie-wrap">
+            <lottie-player src="https://lottie.host/cc7b1c7f-2f46-4eb0-97d2-51f5fddcfb44/9P4nDpO3yy.json" background="transparent" speed="1" loop autoplay></lottie-player>
+          </div>
+          <div class="rule">Shape (รูปร่าง)</div>
+          <div class="desc">Describes shape of things.</div>
+          <div class="example"><em>round, square, long</em><br><small>He bought a round table. (เขาซื้อโต๊ะกลม)</small></div>
+        </div>
+
+        <div class="card">
+          <div class="lottie-wrap">
+            <lottie-player src="https://lottie.host/748bffce-c868-451c-9a83-3e86a9eaa48c/T8pXxQO3z8.json" background="transparent" speed="1" loop autoplay></lottie-player>
+          </div>
+          <div class="rule">Color (สี)</div>
+          <div class="desc">Adjectives for color.</div>
+          <div class="example"><em>red, blue, green</em><br><small>She wears a red dress. (เธอสวมชุดสีแดง)</small></div>
+        </div>
+
+        <div class="card">
+          <div class="lottie-wrap">
+            <lottie-player src="https://lottie.host/3b8b9b9e-028d-4f1b-8ae7-05098b2f6a79/2C3bq5TtYF.json" background="transparent" speed="1" loop autoplay></lottie-player>
+          </div>
+          <div class="rule">Origin (ที่มา)</div>
+          <div class="desc">Shows where something comes from.</div>
+          <div class="example"><em>Thai, Japanese, French</em><br><small>I love Thai food. (ฉันชอบอาหารไทย)</small></div>
+        </div>
+
+        <div class="card">
+          <div class="lottie-wrap">
+            <lottie-player src="https://lottie.host/4b7e4ee5-86f7-4b4c-841d-6aafc98952a0/qYVn1y1CuA.json" background="transparent" speed="1" loop autoplay></lottie-player>
+          </div>
+          <div class="rule">Material (วัสดุ)</div>
+          <div class="desc">Describes what something is made of.</div>
+          <div class="example"><em>wooden, metal, plastic</em><br><small>The chair is wooden. (เก้าอี้ทำจากไม้)</small></div>
+        </div>
+
+      </div>
+
+      <div class="page-controls">
+        <div><button class="prev-btn" data-goto="page-learn">⬅ Back</button></div>
+        <div><button class="next-btn" data-goto="page-quiz">Go to Exercises ➜</button></div>
+      </div>
+    </section>
+
+    <!-- Page: Exercises -->
+    <section id="page-quiz" class="page" aria-labelledby="quiz">
+      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+        <div style="font-weight:800;font-size:18px">Exercises — 20 Questions</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="tab-btn" id="show-answers">Show Answers</button>
+          <button class="tab-btn" id="restart-quiz">Restart Quiz</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px" class="quiz-grid" id="quiz-grid">
+        <!-- We'll inject 20 questions here -->
+      </div>
+
+      <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <div class="scorebox" id="score-display">Score: 0 / 20 (0%)</div>
+        <div class="small" id="result-msg">Let's begin! ✨</div>
+      </div>
+
+      <div class="page-controls" style="margin-top:12px">
+        <div><button class="prev-btn" data-goto="page-types">⬅ Back</button></div>
+        <div></div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="footer">Need a printable worksheet or PDF? Ask Tutor P’Franck and I’ll make one for your class ✨</div>
+</div>
+
+<!-- Lottie player -->
+<script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+
+<script>
+// Navigation
+const tabs = document.querySelectorAll('.tab-btn');
+const pages = document.querySelectorAll('.page');
+tabs.forEach(t=>{
+  t.addEventListener('click', ()=> {
+    tabs.forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    const id = t.dataset.page;
+    pages.forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  });
+});
+document.querySelectorAll('[data-goto]').forEach(b=>{
+  b.addEventListener('click', ()=> {
+    const id = b.dataset.goto;
+    tabs.forEach(x=>x.classList.remove('active'));
+    document.querySelector(`[data-page="${id}"]`).classList.add('active');
+    pages.forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  });
+});
+
+// Questions data (20 Qs)
+// Format: {id,type,question,choices,answer,explain}
+const questions = [
+  {id:1,type:'mc',question:'This box is _____ than that one.',choices:['bigger','biggest','more big'],answer:'bigger',explain:'Use comparative for two items.'},
+  {id:2,type:'mc',question:'She is the _____ girl in class.',choices:['prettier','prettiest','more pretty'],answer:'prettiest',explain:'Superlative for the highest degree.'},
+  {id:3,type:'mc',question:'I have _____ apples than you.',choices:['more','most','manyest'],answer:'more',explain:'Compare quantities.'},
+  {id:4,type:'mc',question:'This is the _____ day of my life.',choices:['better','best','the best'],answer:'best',explain:'Superlative form of good.'},
+  {id:5,type:'mc',question:'He bought a _____ table.',choices:['round','red','plastic'],answer:'round',explain:'Shape describes the object.'},
+  {id:6,type:'mc',question:'My house is _____ than yours.',choices:['bigger','more big','biggest'],answer:'bigger',explain:'Comparative.'},
+  {id:7,type:'mc',question:'That was the _____ concert I have ever seen.',choices:['most exciting','more exciting','excitingest'],answer:'most exciting',explain:'Long adjective uses "most".'},
+  {id:8,type:'mc',question:'She is _____ than her sister.',choices:['younger','youngest','more young'],answer:'younger',explain:'Age comparative.'},
+  {id:9,type:'mc',question:'This puzzle is the _____ of all.',choices:['hardest','more hard','the hardest'],answer:'hardest',explain:'Short adjective + -est.'},
+  {id:10,type:'mc',question:'These cookies are _____ than before.',choices:['tastier','more tasty','most tasty'],answer:'tastier',explain:'One-syllable or two-syllable common form.'},
+  // Fill in blanks (10)
+  {id:11,type:'fill',question:'(Fill) She is the ____ (good) student in class.',answer:'best',explain:'good → the best'},
+  {id:12,type:'fill',question:'(Fill) This bag is _____ (expensive) than that one.',answer:'more expensive',explain:'expensive is long, use more + adj'},
+  {id:13,type:'fill',question:'(Fill) My pencil is _____ (short) than yours.',answer:'shorter',explain:'short → shorter'},
+  {id:14,type:'fill',question:'(Fill) He is the _____ (funny) boy here.',answer:'funniest',explain:'funny → the funniest'},
+  {id:15,type:'fill',question:'(Fill) I have _____ (many) books than him.',answer:'more',explain:'many → more'},
+  {id:16,type:'fill',question:'(Fill) Mount Everest is the _____ (high) mountain.',answer:'highest',explain:'high → the highest'},
+  {id:17,type:'fill',question:'(Fill) This dress is the _____ (beautiful) I have seen.',answer:'most beautiful',explain:'long adjective uses most'},
+  {id:18,type:'fill',question:'(Fill) This is a _____ (wood) table.',answer:'wooden',explain:'material adjective'},
+  {id:19,type:'fill',question:'(Fill) He is _____ (old) than me.',answer:'older',explain:'old → older'},
+  {id:20,type:'fill',question:'(Fill) She has the _____ (little) money among them.',answer:'least',explain:'little → the least'}
+];
+
+// helper to shuffle array
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+// Render questions
+const quizGrid = document.getElementById('quiz-grid');
+let userAnswers = {};
+let score = 0;
+
+function renderQuestions(){
+  quizGrid.innerHTML = '';
+  // shuffle questions to make quiz different each time
+  const qs = shuffle([...questions]);
+  qs.forEach((q, idx)=>{
+    const container = document.createElement('div');
+    container.className = 'quiz-card';
+    container.id = 'q-'+q.id;
+    const qnum = document.createElement('div');
+    qnum.innerHTML = `<strong>Q${idx+1}.</strong> ${q.question}`;
+    container.appendChild(qnum);
+
+    if(q.type === 'mc'){
+      const opts = document.createElement('div'); opts.className='options';
+      q.choices.forEach(ch=>{
+        const btn = document.createElement('button');
+        btn.className='opt-btn';
+        btn.innerText = ch;
+        btn.addEventListener('click', ()=>{
+          handleChoice(q.id, ch, btn);
+        });
+        opts.appendChild(btn);
+      });
+      container.appendChild(opts);
+    } else if(q.type === 'fill'){
+      const input = document.createElement('input');
+      input.type='text';
+      input.placeholder='Type your answer here';
+      input.style.padding='10px'; input.style.borderRadius='8px'; input.style.border='1px solid #e6eef8'; input.style.width='60%';
+      const subbtn = document.createElement('button');
+      subbtn.className='tab-btn';
+      subbtn.style.marginLeft='8px';
+      subbtn.innerText='Submit';
+      subbtn.addEventListener('click', ()=>{
+        const val = input.value.trim();
+        handleFill(q.id, val, container);
+      });
+      container.appendChild(document.createElement('div').appendChild(document.createTextNode(''))); // spacer
+      container.appendChild(input);
+      container.appendChild(subbtn);
+    }
+    // explanation hidden
+    const exp=document.createElement('div'); exp.className='small'; exp.style.marginTop='8px'; exp.style.display='none';
+    exp.innerText = q.explain ? ('Tip: ' + q.explain) : '';
+    container.appendChild(exp);
+
+    quizGrid.appendChild(container);
+  });
+  // reset score and display
+  userAnswers = {}; score = 0;
+  updateScore();
+}
+
+// Handle MC choice
+function handleChoice(qid, choice, btn){
+  const q = questions.find(x=>x.id===qid);
+  if(!q) return;
+  if(userAnswers[qid]) return; // already answered
+  userAnswers[qid]=choice;
+  const card = document.getElementById('q-'+qid);
+  const opts = card.querySelectorAll('.opt-btn');
+  opts.forEach(o=>o.disabled=true);
+  if(choice === q.answer){
+    score++;
+    btn.classList.add('correct');
+    card.querySelector('.small').style.display='block';
+  } else {
+    btn.classList.add('wrong');
+    // mark correct
+    opts.forEach(o=>{ if(o.innerText===q.answer) o.classList.add('correct');});
+    card.querySelector('.small').style.display='block';
+  }
+  updateScore();
+  confettiIfGood();
+}
+
+// Handle fill-in
+function handleFill(qid, val, container){
+  if(!val) { alert('Please type an answer.'); return; }
+  const q = questions.find(x=>x.id===qid);
+  if(!q) return;
+  if(userAnswers[qid]) return;
+  userAnswers[qid]=val;
+  const correct = q.answer.toLowerCase();
+  const given = val.toLowerCase();
+  const small = container.querySelector('.small');
+  if(given === correct){
+    score++;
+    small.style.display='block';
+    small.innerText = '✅ Correct — ' + q.explain;
+    container.style.border='2px solid #7de18c';
+  } else {
+    small.style.display='block';
+    small.innerText = '❌ Wrong — Correct: ' + q.answer + ' • ' + q.explain;
+    container.style.border='2px solid #ff8b8b';
+  }
+  updateScore();
+  confettiIfGood();
+}
+
+// Update score display
+function updateScore(){
+  const total = questions.length;
+  const pct = Math.round((score/total)*100);
+  document.getElementById('score-display').innerText = `Score: ${score} / ${total} (${pct}%)`;
+  const msg = document.getElementById('result-msg');
+  if(pct===100) msg.innerText='Excellent! 🌟 Perfect score!';
+  else if(pct>=75) msg.innerText='Great job! 🎉';
+  else if(pct>=50) msg.innerText='Good — keep going!';
+  else msg.innerText='Keep trying! You can do it!';
+}
+
+// Confetti / floating star for good answers (simple visual)
+function confettiIfGood(){
+  const pct = Math.round((score/questions.length)*100);
+  if(pct>=75){
+    // tiny sparkle: create a star element floating up
+    const star = document.createElement('div'); star.className='star';
+    star.style.left = Math.random()*80+'%'; star.style.top = '70%';
+    document.querySelector('.bg').appendChild(star);
+    setTimeout(()=>star.remove(),1800);
+  }
+}
+
+// Show answers
+document.getElementById('show-answers').addEventListener('click', ()=>{
+  // reveal answers: highlight correct choices and show for fill-ins
+  questions.forEach(q=>{
+    const card = document.getElementById('q-'+q.id);
+    if(!card) return;
+    if(q.type==='mc'){
+      const opts = card.querySelectorAll('.opt-btn');
+      opts.forEach(o=>{
+        if(o.innerText===q.answer) o.classList.add('correct');
+        o.disabled=true;
+      });
+    } else {
+      const input = card.querySelector('input');
+      if(input) input.value = q.answer;
+      const small = card.querySelector('.small');
+      small.style.display='block';
+      small.innerText = 'Answer: ' + q.answer + ' • ' + q.explain;
+    }
+  });
+  // update score to full
+  score = questions.length;
+  updateScore();
+});
+
+// Restart quiz
+document.getElementById('restart-quiz').addEventListener('click', ()=>{
+  renderQuestions();
+  // scroll to top of quiz
+  window.scrollTo({top:document.getElementById('page-quiz').offsetTop-80, behavior:'smooth'});
+});
+
+// Initial render
+renderQuestions();
+</script>
+
+</body>
+</html>
